@@ -12,21 +12,12 @@ test('packed package includes runtime assets, types, license, and a working CLI/
   const root = await mkdtemp(path.join(tmpdir(), 'chart-package-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const pack = spawnSync(
-    'npm',
-    [
-      'pack',
-      '--ignore-scripts',
-      '--json',
-      '--pack-destination',
-      root,
-      '--cache',
-      path.join(root, 'cache'),
-    ],
+    'pnpm',
+    ['pack', '--json', '--pack-destination', root, '--ignore-scripts'],
     { cwd: project, encoding: 'utf8' },
   );
   assert.equal(pack.status, 0, pack.stderr);
-  const packed = JSON.parse(pack.stdout);
-  const metadata = Array.isArray(packed) ? packed[0] : packed['gtfs-to-chart'];
+  const metadata = JSON.parse(pack.stdout);
   const names = metadata.files.map((file) => file.path);
   for (const expected of [
     'dist/index.js',
